@@ -56,6 +56,7 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
             clientInfo.timer = null;
             clientInfo.kicked = true;
             opp.socket?.emit('disconnection');
+            opp.socket?.emit('opp-field', { field: clientInfo.field });
             this.waiting.delete(clientInfo.opp);
             this.oppDisconnect(opp.socket);
         }, 10000);
@@ -167,6 +168,8 @@ export class GameGateway implements OnGatewayConnection, OnGatewayDisconnect {
         opponent.socket.emit('surrender');
 
         const points = await this.gameService.saveMatch(player.opp, id);
+        opponent.socket.emit('opp-field', { field: player.field });
+        client.emit('opp-field', { field: opponent.field });
         opponent.socket.emit('points', { points });
         client.emit('points', { points });
 
